@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SucoShop</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:Arial,sans-serif; }
+body { background:#1a1a1a; color:white; line-height:1.5; }
+
+/* ===== Cabeçalho ===== */
+header { background:#111; padding:20px; display:flex; justify-content:space-between; align-items:center; position:relative; }
+header h1 { color:orange; font-size:1.8em; }
+nav a { margin-left:20px; font-size:1em; color:white; cursor:pointer; transition:color 0.3s; position:relative; }
+nav a:hover { color:orange; }
+#badge { position:absolute; top:0; right:-10px; background:red; color:white; font-size:0.7em; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; display:none; }
+
+/* ===== Produtos ===== */
+.produtos { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; padding:40px 20px; max-width:1200px; margin:auto; }
+.produto { background:#222; padding:15px; border-radius:15px; text-align:center; transition:transform 0.3s, box-shadow 0.3s; position:relative; }
+.produto:hover { transform:translateY(-5px); box-shadow:0 10px 25px rgba(0,0,0,0.6); }
+.produto img { max-width:100%; border-radius:12px; margin-bottom:10px; }
+.produto h3 { margin-bottom:10px; color:orange; }
+.produto p { margin-bottom:10px; font-size:0.9em; }
+.produto button { background:#ff6600; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; transition:all 0.3s ease; }
+.produto button:hover { background:#ff9933; transform:scale(1.05); }
+
+/* ===== Modal ===== */
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:1000; }
+.modal-fundo { background:rgba(0,0,0,0.5); width:100%; height:100%; position:absolute; }
+.modal-conteudo { background:#222; padding:25px; border-radius:15px; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); max-width:400px; width:90%; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.8); }
+.modal-conteudo img { max-width:100%; border-radius:12px; margin-bottom:15px; }
+.modal-conteudo span.close { position:absolute; top:10px; right:15px; cursor:pointer; font-size:1.3em; }
+
+/* Carrinho */
+#carrinho-modal .modal-conteudo { max-height:80vh; overflow-y:auto; text-align:left; }
+#carrinho-modal table { width:100%; margin-bottom:10px; border-collapse:collapse; }
+#carrinho-modal th, #carrinho-modal td { padding:8px; text-align:center; border-bottom:1px solid #444; }
+#carrinho-modal input { width:50px; text-align:center; }
+
+/* Mensagens com fade */
+#mensagem-cupom, #mensagem-pagar { margin-top:5px; font-weight:bold; opacity:0; display:none; transition: opacity 1s ease; }
+
+/* Botão pagamento */
+.btn-pagar { margin-top:10px; background:#00AAFF; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; width:100%; font-weight:bold; }
+.btn-pagar:hover { background:#00CCFF; }
+
+/* Modal pagamento */
+#pagamento-modal .modal-conteudo img { display:none; } /* escondemos QR code real */
+
+/* Mensagem de demonstração PIX */
+#pix-msg { color:#FFD700; font-weight:bold; font-size:1em; animation: piscar 1.5s infinite; margin-top:15px; }
+@keyframes piscar { 0%,50%,100% { opacity:1; } 25%,75% { opacity:0.4; } }
+
+footer { background:#111; padding:20px; text-align:center; margin-top:40px; font-size:0.9em; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Minha Loja</h1>
+  <nav>
+    <a>Home</a>
+    <a>Produtos</a>
+    <a>Sobre</a>
+    <a onclick="abrirCarrinho()">Carrinho 🛒 <span id="badge">0</span></a>
+  </nav>
+</header>
+
+<section class="produtos">
+  <div class="produto">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjO5clDwht5p30ZB7r7RPlGYdOV0MTNwmTE1kIA6V12g&s" alt="Suco de Maracujá">
+    <h3>Suco de Maracujá</h3>
+    <p>Refrescante, levemente azedinho, feito com maracujás frescos e suculentos.</p>
+    <p>R$ 3,99</p>
+    <button onclick="abrirMenu('Suco de Maracujá','https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjO5clDwht5p30ZB7r7RPlGYdOV0MTNwmTE1kIA6V12g&s','Refrescante, levemente azedinho, feito com maracujás frescos e suculentos.',3.99)">Ver Produto</button>
+  </div>
+  <div class="produto">
+    <img src="https://phygital-files.mercafacil.com/princesa/uploads/produto/suco_pomar_garrafa_500ml_laranja_manga_e_maracuj__ce8ba6e9-ce90-4c31-bb3e-ddb7cc5cabe1.png" alt="Suco de Manga">
+    <h3>Suco de Manga</h3>
+    <p>Doce e tropical, preparado com mangas maduras selecionadas.</p>
+    <p>R$ 3,99</p>
+    <button onclick="abrirMenu('Suco de Manga','https://phygital-files.mercafacil.com/princesa/uploads/produto/suco_pomar_garrafa_500ml_laranja_manga_e_maracuj__ce8ba6e9-ce90-4c31-bb3e-ddb7cc5cabe1.png','Doce e tropical, preparado com mangas maduras selecionadas.',3.99)">Ver Produto</button>
+  </div>
+  <div class="produto">
+    <img src="https://ibassets.com.br/ib.item.image.large/l-6854955a776e48d59bc2df730d136b88.jpeg" alt="Suco de Uva">
+    <h3>Suco de Uva</h3>
+    <p>Suave e frutado, feito com uvas frescas.</p>
+    <p>R$ 3,99</p>
+    <button onclick="abrirMenu('Suco de Uva','https://ibassets.com.br/ib.item.image.large/l-6854955a776e48d59bc2df730d136b88.jpeg','Suave e frutado, feito com uvas frescas.',3.99)">Ver Produto</button>
+  </div>
+</section>
+
+<!-- Modal Produto -->
+<div id="produto-modal" class="modal">
+  <div class="modal-fundo" onclick="fecharMenu()"></div>
+  <div class="modal-conteudo">
+    <span class="close" onclick="fecharMenu()">✖</span>
+    <h2 id="menu-titulo"></h2>
+    <img id="menu-imagem" src="" alt="">
+    <p id="menu-descricao"></p>
+    <p id="menu-preco"></p>
+    <button onclick="adicionarCarrinho()">Adicionar ao Carrinho</button>
+  </div>
+</div>
+
+<!-- Modal Carrinho -->
+<div id="carrinho-modal" class="modal">
+  <div class="modal-fundo" onclick="fecharCarrinho()"></div>
+  <div class="modal-conteudo">
+    <span class="close" onclick="fecharCarrinho()">✖</span>
+    <h2>Carrinho</h2>
+    <table id="tabela-carrinho">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Qtd</th>
+          <th>Preço</th>
+          <th>Remover</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p>Total: R$ <span id="total">0</span></p>
+    <input type="text" id="cupom" placeholder="Cupom de desconto">
+    <button onclick="aplicarCupom()">Aplicar Cupom</button>
+    <p id="mensagem-cupom"></p>
+    <p id="mensagem-pagar"></p>
+    <button class="btn-pagar" onclick="abrirPagamento()">Pagar com PIX</button>
+  </div>
+</div>
+
+<!-- Modal Pagamento -->
+<div id="pagamento-modal" class="modal">
+  <div class="modal-fundo" onclick="fecharPagamento()"></div>
+  <div class="modal-conteudo">
+    <span class="close" onclick="fecharPagamento()">✖</span>
+    <h2>Pagamento via PIX</h2>
+    <p>Total: R$ <span id="total-pix">0</span></p>
+    <p id="pix-msg">⚠️ ESTA LOJA É APENAS UMA DEMONSTRAÇÃO. NENHUMA COMPRA É REAL E OS PRODUTOS NÃO SERÃO ENTREGUES.</p>
+    <button onclick="fecharPagamento()" style="background:green; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer;">Fechar</button>
+  </div>
+</div>
+
+<footer>
+  <div id="demo-msg">⚠️ ATENÇÃO: ESTA LOJA É APENAS UMA DEMONSTRAÇÃO. NENHUMA COMPRA É REAL E OS PRODUTOS NÃO SÃO ENTREGUES. UTILIZE SOMENTE PARA TESTES OU APRENDIZADO.</div>
+  &copy; 2026 Minha Loja. Todos os direitos reservados.
+</footer>
+
+<script>
+let carrinho = [];
+let produtoAtual = null;
+
+// Mensagens
+function mostrarMensagem(msgElemento, texto, cor){
+  msgElemento.innerText = texto;
+  msgElemento.style.color = cor;
+  msgElemento.style.display = 'block';
+  msgElemento.style.opacity = 1;
+  setTimeout(() => { 
+    msgElemento.style.transition = 'opacity 1s ease';
+    msgElemento.style.opacity = 0;
+    setTimeout(() => { msgElemento.style.display = 'none'; }, 1000);
+  }, 3000);
+}
+
+// Badge do carrinho
+function atualizarBadge(){
+  const badge = document.getElementById('badge');
+  let totalItens = carrinho.reduce((a,b)=>a+b.qtd,0);
+  if(totalItens>0){ badge.style.display='flex'; badge.innerText=totalItens; }
+  else{ badge.style.display='none'; }
+}
+
+// Modal produto
+function abrirMenu(nome,img,desc,preco){
+  produtoAtual = {nome,img,desc,preco,qtd:1};
+  document.getElementById('menu-titulo').innerText = nome;
+  document.getElementById('menu-descricao').innerText = desc;
+  document.getElementById('menu-preco').innerText = "R$ " + preco.toFixed(2);
+  const imgEl = document.getElementById('menu-imagem');
+  imgEl.src = img;
+  imgEl.style.display = 'block';
+  document.getElementById('produto-modal').style.display='block';
+}
+function fecharMenu(){ document.getElementById('produto-modal').style.display='none'; }
+function adicionarCarrinho(){
+  let existe = carrinho.find(p => p.nome === produtoAtual.nome);
+  if(existe) existe.qtd += 1;
+  else carrinho.push({...produtoAtual});
+  atualizarCarrinho();
+  atualizarBadge();
+  fecharMenu();
+}
+
+// Carrinho
+function abrirCarrinho(){ 
+  document.getElementById('mensagem-pagar').style.display = 'none';
+  atualizarCarrinho(); 
+  document.getElementById('carrinho-modal').style.display='block'; 
+}
+function fecharCarrinho(){ document.getElementById('carrinho-modal').style.display='none'; }
+function atualizarCarrinho(){
+  const tbody = document.querySelector('#tabela-carrinho tbody');
+  tbody.innerHTML = '';
+  let total = 0;
+  carrinho.forEach((p,i)=>{
+    total += p.preco * p.qtd;
+    let tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.nome}</td>
+      <td><input type="number" min="1" value="${p.qtd}" onchange="alterarQtd(${i},this.value)"></td>
+      <td>R$ ${(p.preco*p.qtd).toFixed(2)}</td>
+      <td><button onclick="removerProduto(${i})">X</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('total').innerText = total.toFixed(2);
+  document.getElementById('total-pix').innerText = total.toFixed(2);
+  atualizarBadge();
+}
+function alterarQtd(i,v){ 
+  carrinho[i].qtd = parseInt(v); 
+  atualizarCarrinho(); 
+}
+function removerProduto(i){ 
+  carrinho.splice(i,1); 
+  atualizarCarrinho(); 
+}
+
+// Cupom (sempre inválido)
+function aplicarCupom(){
+  const msg = document.getElementById('mensagem-cupom');
+  mostrarMensagem(msg,'❌ Cupom inválido ou expirou.','red');
+}
+
+// Pagamento
+function abrirPagamento(){ 
+  const msgPagar = document.getElementById('mensagem-pagar');
+  if(carrinho.length===0){ 
+    mostrarMensagem(msgPagar,"⚠️ Seu carrinho está vazio! Adicione produtos antes de pagar.",'red'); 
+    return; 
+  }
+  atualizarCarrinho(); 
+  document.getElementById('pagamento-modal').style.display='block'; 
+}
+function fecharPagamento(){ 
+  document.getElementById('pagamento-modal').style.display='none'; 
+}
+</script>
+
+</body>
+</html>
